@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { notifySale } from "@/lib/sale-notify";
 import { requireUser } from "@/lib/server-auth";
 export async function GET() {
   const auth = await requireUser(["retailer", "brand", "admin"]);
@@ -20,5 +21,8 @@ export async function POST(req: Request) {
   if (!body || typeof body.stock_id !== "string" || !Number.isInteger(body.quantity) || body.quantity < 1 || typeof body.idempotency_key !== "string" || body.idempotency_key.length < 16) return NextResponse.json({ error: "Stock ID, positive whole quantity and idempotency key are required." }, { status: 400 });
   const { data, error } = await auth.supabase.rpc("record_sale", { p_stock_id: body.stock_id, p_quantity: body.quantity, p_idempotency_key: body.idempotency_key });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  const saleId = (data as { id?: string } | null)?.id;
+  const email = auth.user!.email!;
+  if (saleId) after(() => notifySale(saleId, email));
   return NextResponse.json({ sale: data }, { status: 201 });
 }

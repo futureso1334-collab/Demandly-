@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { GoogleButton } from "@/components/google-button";
+import { loginSchema, fieldErrors } from "@/lib/auth-schema";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
@@ -13,7 +15,13 @@ export function AuthLogin() {
   const [message, setMessage] = useState("");
   const router = useRouter();
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("error")) setMessage("That link is invalid or expired. Open it in the same browser you requested it from, or request a new one.");
+  }, []);
+
   async function login() {
+    const check = loginSchema.safeParse({ email, password });
+    if (!check.success) return setMessage(fieldErrors(check.error));
     setBusy(true);
     setMessage("");
     try {
@@ -68,6 +76,7 @@ export function AuthLogin() {
         {busy ? "Please wait…" : "Login"}
       </button>
       {message && <p role="status" aria-live="polite" className="rounded-lg bg-stone-100 p-3 text-sm text-slate-700">{message}</p>}
+      <GoogleButton />
       <p className="border-t border-slate-200 pt-4 text-center text-sm text-slate-600">
         New to Demandly? <Link className="font-semibold text-teal-700 hover:underline" href="/register">Create account</Link>
       </p>

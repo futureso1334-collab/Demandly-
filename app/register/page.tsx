@@ -3,11 +3,12 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { GoogleButton } from "@/components/google-button";
+import { signupSchema, fieldErrors } from "@/lib/auth-schema";
 import { BrandMark } from "@/components/brand-mark";
 import { getSupabase } from "@/lib/supabase";
 import { getAuthRedirectUrl } from "@/lib/auth-redirect";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -22,12 +23,8 @@ export default function RegisterPage() {
     event.preventDefault();
     setMessage("");
     const normalizedEmail = email.trim().toLowerCase();
-    if (!emailPattern.test(normalizedEmail)) return setMessage("Enter a valid email address.");
-    if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      return setMessage("Use at least 10 characters, including at least one letter and one number.");
-    }
-    if (password !== confirmPassword) return setMessage("Passwords do not match.");
-
+    const check = signupSchema.safeParse({ email, password, confirm: confirmPassword });
+    if (!check.success) return setMessage(fieldErrors(check.error));
     setBusy(true);
     try {
       const { data, error } = await getSupabase().auth.signUp({
@@ -39,18 +36,25 @@ export default function RegisterPage() {
       });
       if (error) throw error;
       if (data.session) {
-        // This can occur only when email confirmation is disabled. Do not
-        // silently treat that configuration as the intended production flow.
-        await getSupabase().auth.signOut();
-        throw new Error("Email confirmation is not enabled for this Supabase project. Enable it before creating accounts.");
+        router.replace("/onboarding");
+        router.refresh();
+        return;
       }
       setCreated(true);
-      setMessage("Your account request was received. Open the confirmation link sent to your email before logging in.");
+      setMessage("Check your email and open the confirmation link. If nothing arrives, check spam, resend, or log in / reset your password if you already have an account.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Account creation failed.");
     } finally {
       setBusy(false);
     }
+  }
+
+  async function resend() {
+    setBusy(true);
+    const { error } = await getSupabase().auth.resend({ type: "signup", email: email.trim().toLowerCase(),
+      options: { emailRedirectTo: getAuthRedirectUrl("/api/auth/callback?next=%2Fonboarding") } });
+    setMessage(error ? error.message : "Confirmation email requested again.");
+    setBusy(false);
   }
 
   return (
@@ -81,6 +85,8 @@ export default function RegisterPage() {
             {busy ? "Creating account…" : created ? "Confirmation email sent" : "Create Account"}
           </button>
           {message && <p role="status" aria-live="polite" className="rounded-lg bg-stone-100 p-3 text-sm text-slate-700">{message}</p>}
+          {created && <button type="button" className="btn-primary w-full" disabled={busy} onClick={() => void resend()}>Resend email</button>}
+          {!created && <GoogleButton />}
           {created && <button type="button" className="w-full text-sm font-semibold text-teal-700 hover:underline" onClick={() => router.replace("/login")}>Continue to login</button>}
           <p className="border-t border-slate-200 pt-4 text-center text-sm text-slate-600">Already have an account? <Link className="font-semibold text-teal-700 hover:underline" href="/login">Login</Link></p>
         </form>

@@ -1,0 +1,307 @@
+{
+ "name": "Demandly schedules",
+ "nodes": [
+  {
+   "id": "When low-stock",
+   "name": "When low-stock",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "hours",
+       "hoursInterval": 6
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "low-stock",
+   "name": "low-stock",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    300,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{$env.DEMANDLY_URL}}/api/cron/low-stock",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-webhook-secret",
+       "value": "={{$env.DEMANDLY_WEBHOOK_SECRET}}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "id": "When daily-report",
+   "name": "When daily-report",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    160
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "triggerAtHour": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "daily-report",
+   "name": "daily-report",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    300,
+    160
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{$env.DEMANDLY_URL}}/api/cron/daily-report",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-webhook-secret",
+       "value": "={{$env.DEMANDLY_WEBHOOK_SECRET}}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "id": "When reallocation",
+   "name": "When reallocation",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    320
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "triggerAtHour": 8
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "reallocation",
+   "name": "reallocation",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    300,
+    320
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{$env.DEMANDLY_URL}}/api/cron/reallocation",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-webhook-secret",
+       "value": "={{$env.DEMANDLY_WEBHOOK_SECRET}}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "id": "When notices",
+   "name": "When notices",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    480
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "notices",
+   "name": "notices",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    300,
+    480
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{$env.DEMANDLY_URL}}/api/cron/notices",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-webhook-secret",
+       "value": "={{$env.DEMANDLY_WEBHOOK_SECRET}}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "id": "When retry-sales",
+   "name": "When retry-sales",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    640
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "retry-sales",
+   "name": "retry-sales",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    300,
+    640
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{$env.DEMANDLY_URL}}/api/cron/retry-sales",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-webhook-secret",
+       "value": "={{$env.DEMANDLY_WEBHOOK_SECRET}}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  }
+ ],
+ "connections": {
+  "When low-stock": {
+   "main": [
+    [
+     {
+      "node": "low-stock",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "When daily-report": {
+   "main": [
+    [
+     {
+      "node": "daily-report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "When reallocation": {
+   "main": [
+    [
+     {
+      "node": "reallocation",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "When notices": {
+   "main": [
+    [
+     {
+      "node": "notices",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "When retry-sales": {
+   "main": [
+    [
+     {
+      "node": "retry-sales",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

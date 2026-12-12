@@ -14,3 +14,5 @@ self.addEventListener("fetch",event=>{
    event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request)));
  }
 });
+self.addEventListener("push",event=>{const d=event.data?event.data.json():{};event.waitUntil(self.registration.showNotification(d.title||"Demandly",{body:d.message,icon:"/icons/icon-192.png"}));});
+self.addEventListener("notificationclick",event=>{event.notification.close();event.waitUntil(clients.openWindow("/"));});

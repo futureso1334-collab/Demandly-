@@ -1,0 +1,55 @@
+{
+ "name": "Demandly errors",
+ "nodes": [
+  {
+   "id": "On error",
+   "name": "On error",
+   "type": "n8n-nodes-base.errorTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "Email admin",
+   "name": "Email admin",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    300,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.resend.com/emails",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{$env.RESEND_API_KEY}}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({from:$env.RESEND_FROM,to:[$env.ADMIN_EMAIL],subject:'n8n workflow failed',text:$json.workflow.name+': '+($json.execution?.error?.message||'unknown')}) }}"
+   }
+  }
+ ],
+ "connections": {
+  "On error": {
+   "main": [
+    [
+     {
+      "node": "Email admin",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}
