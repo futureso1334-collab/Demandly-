@@ -1,0 +1,2 @@
+import {json,apiContext} from "@/app/api/_lib";
+export async function GET(){const {context,response}=await apiContext(["admin"]);if(response)return response;const {data,error}=await context!.supabase.from("retailers").select("id,shop_name,owner_name,pincode,status,city,state,phone,email,created_at").order("created_at",{ascending:false}).limit(500);if(error)return json({error:"Unable to load retailers."},503);return json({data:data??[]});}

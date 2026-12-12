@@ -1,1 +1,2 @@
-import {json} from "@/app/api/_lib";export async function POST(req:Request){const payload=await req.json().catch(()=>({}));return json({ok:true,received:true,event:"stock",payload,integrations:{n8n:"Configure DEMANDLY_WEBHOOK_SECRET and forward this event to your n8n workflow."}});}
+import {NextResponse} from "next/server";
+export async function POST(){return NextResponse.json({error:"Stock webhook consumer is not configured. No stock data was changed."},{status:503});}

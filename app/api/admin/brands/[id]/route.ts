@@ -1,0 +1,3 @@
+import {json,apiContext} from "@/app/api/_lib";import {z} from "zod";
+const schema=z.object({status:z.enum(["active","pending","suspended"])});
+export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){const {context,response}=await apiContext(["admin"]);if(response)return response;const {id}=await params;const v=schema.safeParse(await req.json().catch(()=>null));if(!v.success)return json({error:"Invalid verification status."},400);const {data,error}=await context!.supabase.rpc("admin_set_business_status",{p_kind:"brand",p_id:id,p_status:v.data.status});if(error)return json({error:"Unable to update verification status."},400);if(!data)return json({error:"Business account not found."},404);return json({ok:true});}

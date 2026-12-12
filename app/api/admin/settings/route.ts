@@ -1,0 +1,7 @@
+import {json,apiContext} from "@/app/api/_lib";import {z} from "zod";
+export async function GET(){const {context,response}=await apiContext(["admin"]);if(response)return response;const {data,error}=await context!.supabase.from("settings").select("key,value").order("key");if(error)return json({error:"Unable to load settings."},503);return json({data:data??[]});}
+const schema=z.discriminatedUnion("key",[
+ z.object({key:z.literal("platform_fee_percent"),value:z.object({percent:z.number().min(0).max(25)})}),
+ z.object({key:z.literal("platform.maintenance_notice"),value:z.object({message:z.string().trim().max(1000)})}),
+]);
+export async function POST(req:Request){const {context,response}=await apiContext(["admin"]);if(response)return response;const v=schema.safeParse(await req.json().catch(()=>null));if(!v.success)return json({error:"Invalid platform setting."},400);const {data,error}=await context!.supabase.from("settings").upsert(v.data as never,{onConflict:"key"}).select().single();if(error)return json({error:"Unable to save setting."},400);const {error:auditError}=await context!.supabase.from("audit_logs").insert({actor_id:context!.profile.id,action:"setting.updated",entity_table:"settings",entity_id:data.id,metadata:{key:v.data.key}});if(auditError)return json({error:"Setting was saved, but its audit record could not be written. Review the admin audit log."},503);return json({data});}

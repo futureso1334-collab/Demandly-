@@ -1,0 +1,2 @@
+import {json,apiContext} from "@/app/api/_lib";
+export async function GET(){const {context,response}=await apiContext(["admin"]);if(response)return response;const {data,error}=await context!.supabase.from("stock").select("id,quantity,status,retailer_id,batch_id,received_at").order("received_at",{ascending:false}).limit(500);if(error)return json({error:"Unable to load stock."},503);return json({data:data??[]});}
