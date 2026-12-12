@@ -3,8 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
+import { getAuthRedirectBaseUrl } from "@/lib/auth-redirect";
 
 type Mode = "login" | "signup" | "forgot" | "phone";
+
+function getAuthRedirectUrl(path: string): string {
+  const fallbackOrigin =
+    typeof window !== "undefined" ? window.location.origin : undefined;
+
+  return `${getAuthRedirectBaseUrl(fallbackOrigin)}${path}`;
+}
 
 export function AuthLogin() {
   const [mode, setMode] = useState<Mode>("login");
@@ -34,7 +42,7 @@ export function AuthLogin() {
       const { error } = await getSupabase().auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/api/auth/callback?next=%2Fonboarding`,
+          redirectTo: getAuthRedirectUrl("/api/auth/callback?next=%2Fonboarding"),
           queryParams: { prompt: "select_account" },
         },
       });
@@ -79,7 +87,7 @@ export function AuthLogin() {
         email: email.trim().toLowerCase(),
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/api/auth/callback?next=%2Fonboarding`,
+          emailRedirectTo: getAuthRedirectUrl("/api/auth/callback?next=%2Fonboarding"),
         },
       });
       if (error) throw error;
@@ -102,7 +110,9 @@ export function AuthLogin() {
     try {
       const { error } = await getSupabase().auth.resetPasswordForEmail(
         email.trim().toLowerCase(),
-        { redirectTo: `${window.location.origin}/api/auth/callback?next=%2Freset-password` }
+        {
+          redirectTo: getAuthRedirectUrl("/api/auth/callback?next=%2Freset-password"),
+        }
       );
       if (error) throw error;
       setMessage("If an account exists for this email, a password reset link has been sent.");
