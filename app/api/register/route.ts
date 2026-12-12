@@ -12,7 +12,7 @@ const schema=z.object({
  category:z.string().trim().max(100).optional()
 });
 export async function POST(req:Request){
- const {context,response}=await apiContext(["retailer"]);
+ const {context,response}=await apiContext(["retailer","brand"]);
  if(response)return response;
  const parsed=schema.safeParse(await req.json().catch(()=>null));
  if(!parsed.success)return json({error:"Please provide valid business details.",details:parsed.error.flatten()},400);

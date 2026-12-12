@@ -1,5 +1,0 @@
-import { products } from "./demo-data";
-type Sale={id:string;code:string;quantity:number;price:number;margin:number;brandRevenue:number;platformFee:number;soldAt:string;retailerId:string};
-const g=globalThis as typeof globalThis&{demandlySales?:Sale[];demandlyQueue?:unknown[]};
-export function getSales(){g.demandlySales??=[];return g.demandlySales}
-export function addSale(code:string,quantity:number,retailerId="RTL-5001"){const p=products.find(x=>x.code.toLowerCase()===code.toLowerCase()||x.id.toLowerCase()===code.toLowerCase());if(!p)throw new Error("Product code not found. Check the code and try again.");if(quantity<1||quantity>p.qty)throw new Error("Quantity exceeds available stock.");const total=p.mrp*quantity,margin=Math.round(total*p.margin/100*100)/100,fee=Math.round(total*.03*100)/100;const sale={id:`SAL-${Date.now()}`,code:p.code,quantity,price:total,margin,brandRevenue:Math.round((total-margin-fee)*100)/100,platformFee:fee,soldAt:new Date().toISOString(),retailerId};getSales().push(sale);p.qty-=quantity;return sale}
