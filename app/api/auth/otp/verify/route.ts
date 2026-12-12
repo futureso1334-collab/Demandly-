@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function POST(req:Request){const {phone,otp}=await req.json();if(otp!=="123456")return json({error:"Invalid demo OTP."},401);return json({ok:true,user:{phone,role:"retailer"},accessToken:"demo-session-token"});}

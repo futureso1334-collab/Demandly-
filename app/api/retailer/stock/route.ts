@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";import {products} from "@/lib/demo-data";export async function GET(){return json({data:products.map(p=>({...p,retailerId:"RTL-5001",status:p.days<7?"fast-moving":p.days<=14?"slow":"aging"})),source:"demo"});}

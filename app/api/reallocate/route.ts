@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function POST(req:Request){const data=await req.json();return json({ok:true,reallocation:{id:"RAL-"+Date.now(),...data,status:"approved"}});}

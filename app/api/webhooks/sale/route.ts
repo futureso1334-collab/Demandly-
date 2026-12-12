@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function POST(req:Request){const payload=await req.json().catch(()=>({}));return json({ok:true,received:true,event:"sale",payload,integrations:{n8n:"Configure DEMANDLY_WEBHOOK_SECRET and forward this event to your n8n workflow."}});}

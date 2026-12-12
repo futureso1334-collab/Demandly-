@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
+
+:root{--teal:#0F766E;--mango:#F59E0B;--sand:#F5E9DA;--paper:#FAFAF9;--ink:#1F2937}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+h1,h2,h3,h4,.font-display{font-family:Poppins,Inter,sans-serif}
+button,a,input,select,textarea{outline-offset:3px}
+button,a{touch-action:manipulation}
+.card{background:white;border:1px solid #eee9e2;border-radius:16px;box-shadow:0 5px 20px rgba(31,41,55,.045)}
+.dark body{background:#101b1b;color:#e5eeee}
+.dark .card{background:#172626;border-color:#29403e}
+.dark .surface{background:#172626!important;color:#e5eeee!important}
+.dark .muted{color:#a9bfbb!important}
+.btn-primary{background:var(--teal);color:white;border-radius:8px;font-weight:600;min-height:44px;padding:10px 16px}
+.btn-primary:hover{background:#115e59}
+.btn-secondary{background:#f0fdfa;color:#115e59;border:1px solid #ccfbf1;border-radius:8px;min-height:44px;padding:10px 16px;font-weight:600}
+.field{width:100%;min-height:44px;border:1px solid #dedbd5;border-radius:9px;padding:10px 12px;background:white;color:#1f2937}
+.field:focus{border-color:var(--teal);outline:2px solid #99f6e4}
+.muted{color:#6b7280}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge-green{background:#dcfce7;color:#166534}.badge-amber{background:#fef3c7;color:#92400e}.badge-red{background:#fee2e2;color:#991b1b}.badge-teal{background:#ccfbf1;color:#115e59}.badge-gray{background:#f3f4f6;color:#4b5563}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:#64748b;font-size:14px;font-weight:600}
+.sidebar-link:hover,.sidebar-link.active{background:#e6f4f1;color:#0f766e}
+.dark .sidebar-link:hover,.dark .sidebar-link.active{background:#203d39;color:#99f6e4}
+@media(min-width:768px){.app-shell{padding-left:252px}}

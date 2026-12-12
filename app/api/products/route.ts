@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";import {products} from "@/lib/demo-data";export async function GET(){return json({data:products,source:"demo"});}export async function POST(req:Request){const p=await req.json();if(!p.name)return json({error:"Product name is required."},400);return json({ok:true,product:{id:"P-"+Date.now(),...p}});}

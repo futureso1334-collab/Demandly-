@@ -1,0 +1,1 @@
+import {PageTitle} from "@/components/ui";import {RetailerSale} from "@/components/retailer-sale";export default function Scan(){return <><PageTitle title="Scan a sale" subtitle="Record a customer purchase and earn your retailer margin instantly."/><RetailerSale/></>}

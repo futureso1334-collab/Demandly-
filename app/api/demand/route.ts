@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function GET(){return json({data:[{pincode:"500081",sales:412},{pincode:"500016",sales:368},{pincode:"500034",sales:295},{pincode:"500003",sales:184},{pincode:"500001",sales:160}],source:"demo"});}

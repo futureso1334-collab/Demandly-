@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function POST(req:Request){const {phone}=await req.json();if(!phone||String(phone).replace(/\D/g,"").length<10)return json({error:"Enter a valid mobile number."},400);return json({ok:true,message:"Demo OTP sent. Use 123456 to verify.",demoOtp:"123456"});}

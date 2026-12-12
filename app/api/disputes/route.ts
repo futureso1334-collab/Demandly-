@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function POST(req:Request){const data=await req.json();if(!data.reason)return json({error:"Dispute reason is required."},400);return json({ok:true,ticket:{id:"DSP-"+Date.now(),...data,status:"open"}});}

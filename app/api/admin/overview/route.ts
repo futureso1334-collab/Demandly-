@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function GET(){return json({retailers:20,brands:3,stockValue:1280000,openAlerts:8,source:"demo"});}

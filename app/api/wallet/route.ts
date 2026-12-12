@@ -1,0 +1,1 @@
+import {json} from "@/app/api/_lib";export async function GET(){return json({earned:8420,pending:640,settled:7780,currency:"INR",source:"demo"});}
