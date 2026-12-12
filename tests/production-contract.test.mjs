@@ -4,16 +4,44 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
-test("login uses phone and email Supabase Auth without demo credentials or role selection", () => {
+test("login uses email and password only", () => {
   const login = read("components/login-helper.tsx");
-  assert.match(login, /signInWithOtp/);
-  assert.match(login, /verifyOtp/);
-  assert.doesNotMatch(login, /123456|demo-session|localStorage|demandly-role|Choose your workspace/i);
+  assert.match(login, /signInWithPassword/);
+  assert.match(login, /resetPasswordForEmail/);
+  assert.doesNotMatch(login, /signInWithOtp|verifyOtp|signInWithOAuth|google|phone|magic.?link/i);
+});
+
+test("registration uses Supabase email/password signup and requires confirmation", () => {
+  const registration = read("app/register/page.tsx");
+  assert.match(registration, /auth\.signUp/);
+  assert.match(registration, /emailRedirectTo/);
+  assert.match(registration, /password !== confirmPassword/);
+  assert.match(registration, /data\.session/);
+  assert.match(registration, /Email confirmation is not enabled/);
+});
+
+test("authentication redirects use canonical app URL, never browser origin", () => {
+  const redirects = read("lib/auth-redirect.ts");
+  const callback = read("app/api/auth/callback/route.ts");
+  assert.match(redirects, /NEXT_PUBLIC_APP_URL/);
+  assert.match(redirects, /http:\/\/localhost:3000/);
+  assert.match(redirects, /process\.env\.NODE_ENV === "production"/);
+  assert.match(redirects, /must not point to localhost/);
+  assert.doesNotMatch(redirects, /window\.location|fallbackOrigin/);
+  assert.match(callback, /getAuthRedirectBaseUrl/);
+  assert.doesNotMatch(callback, /requestUrl\.origin/);
+});
+
+test("obsolete OTP and email magic-link endpoints are removed", () => {
+  assert.throws(() => read("app/api/auth/otp/send/route.ts"));
+  assert.throws(() => read("app/api/auth/otp/verify/route.ts"));
+  assert.throws(() => read("app/api/auth/email/send/route.ts"));
 });
 
 test("server authorization derives role from authenticated profile", () => {
   const auth = read("lib/server-auth.ts");
   assert.match(auth, /auth\.getUser\(\)/);
+  assert.match(auth, /user\.email_confirmed_at/);
   assert.match(auth, /from\("profiles"\)/);
   assert.match(auth, /roles\?\.includes\(profile\.role/);
 });
@@ -74,9 +102,10 @@ test("core business tables enable row-level security", () => {
 
 test("email callback is syntactically valid and constrains redirect targets", () => {
   const callback = read("app/api/auth/callback/route.ts");
-  assert.match(callback, /if \(!error\) \{[\s\S]*const safeNext/);
-  assert.match(callback, /!next\.startsWith\("\/\/"\)/);
-  assert.match(callback, /new URL\(safeNext, url\.origin\)/);
+  assert.match(callback, /exchangeCodeForSession\(code\)/);
+  assert.match(callback, /safeNextPath/);
+  assert.match(callback, /new URL\(next, baseUrl\)/);
+  assert.doesNotMatch(callback, /requestUrl\.origin/);
 });
 
 test("retailer and brand registration accepts six decimal PIN digits", () => {

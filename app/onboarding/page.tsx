@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getServerSupabase } from "@/lib/server-auth";
 import { BrandMark } from "@/components/brand-mark";
 export default async function Onboarding(){
- const supabase=await getServerSupabase();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=await getServerSupabase();const {data:{user}}=await supabase.auth.getUser();if(!user || !user.email || !user.email_confirmed_at)redirect("/login");
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();
  if(profile?.role==="admin")redirect("/admin");
  const {data:retailer}=await supabase.from("retailers").select("id,status").eq("user_id",user.id).maybeSingle();if(retailer)redirect(retailer.status==="active"?"/retailer":"/account-pending");

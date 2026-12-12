@@ -25,6 +25,7 @@ export async function requireUser(roles?: AppRole[]) {
   catch { return { supabase: null, user: null, profile: null, response: NextResponse.json({ error: "Authentication service is not configured." }, { status: 503 }) }; }
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return { supabase, user: null, profile: null, response: NextResponse.json({ error: "Authentication required." }, { status: 401 }) };
+  if (!user.email || !user.email_confirmed_at) return { supabase, user, profile: null, response: NextResponse.json({ error: "A verified email address is required." }, { status: 403 }) };
   const { data: profile, error: profileError } = await supabase.from("profiles").select("id,role,name,email,phone").eq("id", user.id).maybeSingle();
   if (profileError) return { supabase, user, profile: null, response: NextResponse.json({ error: "Unable to load account permissions." }, { status: 503 }) };
   if (!profile || !roles?.includes(profile.role as AppRole) && roles?.length) return { supabase, user, profile, response: NextResponse.json({ error: "You are not authorized to perform this action." }, { status: 403 }) };

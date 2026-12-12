@@ -13,8 +13,8 @@ export default function ResetPasswordPage() {
   const router = useRouter();
 
   async function updatePassword() {
-    if (password.length < 8) {
-      setMessage("Password must contain at least 8 characters.");
+    if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setMessage("Use at least 10 characters, including at least one letter and one number.");
       return;
     }
     if (password !== confirm) {
@@ -28,7 +28,8 @@ export default function ResetPasswordPage() {
       if (error) throw error;
       setMessage("Password updated successfully. Please sign in.");
       await getSupabase().auth.signOut();
-      setTimeout(() => router.replace("/login"), 1200);
+      router.replace("/login?password_updated=true");
+      router.refresh();
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Password update failed. Request a new reset link.");
     } finally {
