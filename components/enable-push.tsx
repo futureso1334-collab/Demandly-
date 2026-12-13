@@ -13,5 +13,6 @@ export function EnablePush() {
       setLabel(r.ok ? "Alerts on" : "Try again");
     } catch { setLabel("Alerts unavailable"); }
   }
-  return <button type="button" className="text-xs font-semibold text-teal-700" onClick={() => void enable()}>{label}</button>;
+  if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) return null;
+  return <button type="button" className="whitespace-nowrap text-xs font-semibold text-teal-700" onClick={() => void enable()}>{label}</button>;
 }
