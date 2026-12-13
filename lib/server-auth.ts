@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { NextResponse } from "next/server";
 
 export type AppRole = "retailer" | "brand" | "admin";
@@ -19,15 +20,25 @@ export async function getServerSupabase() {
   });
 }
 
-export async function requireUser(roles?: AppRole[]) {
+const loadSession = cache(async () => {
   let supabase;
   try { supabase = await getServerSupabase(); }
-  catch { return { supabase: null, user: null, profile: null, response: NextResponse.json({ error: "Authentication service is not configured." }, { status: 503 }) }; }
+  catch { return { stage: "config" as const, supabase: null, user: null, profile: null }; }
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) return { supabase, user: null, profile: null, response: NextResponse.json({ error: "Authentication required." }, { status: 401 }) };
-  if (!user.email || !user.email_confirmed_at) return { supabase, user, profile: null, response: NextResponse.json({ error: "A verified email address is required." }, { status: 403 }) };
+  if (error || !user) return { stage: "auth" as const, supabase, user: null, profile: null };
+  if (!user.email || !user.email_confirmed_at) return { stage: "verify" as const, supabase, user, profile: null };
   const { data: profile, error: profileError } = await supabase.from("profiles").select("id,role,name,email,phone").eq("id", user.id).maybeSingle();
-  if (profileError) return { supabase, user, profile: null, response: NextResponse.json({ error: "Unable to load account permissions." }, { status: 503 }) };
+  if (profileError) return { stage: "profile" as const, supabase, user, profile: null };
+  return { stage: "ok" as const, supabase, user, profile };
+});
+
+export async function requireUser(roles?: AppRole[]) {
+  const s = await loadSession();
+  if (s.stage === "config") return { supabase: null, user: null, profile: null, response: NextResponse.json({ error: "Authentication service is not configured." }, { status: 503 }) };
+  if (s.stage === "auth") return { supabase: s.supabase, user: null, profile: null, response: NextResponse.json({ error: "Authentication required." }, { status: 401 }) };
+  if (s.stage === "verify") return { supabase: s.supabase, user: s.user, profile: null, response: NextResponse.json({ error: "A verified email address is required." }, { status: 403 }) };
+  if (s.stage === "profile") return { supabase: s.supabase, user: s.user, profile: null, response: NextResponse.json({ error: "Unable to load account permissions." }, { status: 503 }) };
+  const { supabase, user, profile } = s;
   if (!profile || !roles?.includes(profile.role as AppRole) && roles?.length) return { supabase, user, profile, response: NextResponse.json({ error: "You are not authorized to perform this action." }, { status: 403 }) };
   return { supabase, user, profile, response: null };
 }
